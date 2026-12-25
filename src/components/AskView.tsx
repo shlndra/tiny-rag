@@ -20,6 +20,7 @@ interface AskViewProps {
   onQueryChange: (val: string) => void;
   sampleQueries: Array<{ text: string; offTopic?: boolean }>;
   result: RAGQueryResult | null;
+  mounted: boolean;
   config: RetrievalConfig;
   onConfigChange: (next: RetrievalConfig) => void;
   onRunQuery: (overrideQuery?: string) => void;
@@ -30,6 +31,7 @@ export function AskView({
   onQueryChange,
   sampleQueries,
   result,
+  mounted,
   config,
   onConfigChange,
   onRunQuery,
@@ -128,12 +130,16 @@ export function AskView({
               <React.Fragment key={stage.label}>
                 {i > 0 && <span className="text-[#4a5163]">→</span>}
                 <span className="rounded bg-[#151924] px-2 py-0.5 text-[#c7cdd9]">
-                  {stage.label} <span className={stage.color}>{stage.ms.toFixed(2)}ms</span>
+                  {stage.label}{" "}
+                  <span className={stage.color}>{mounted ? `${stage.ms.toFixed(2)}ms` : "—"}</span>
                 </span>
               </React.Fragment>
             ))}
             <span className="ml-auto text-[#939bae]">
-              total <span className="text-[#f2efe9] font-semibold">{result.timings.totalMs.toFixed(2)}ms</span>
+              total{" "}
+              <span className="text-[#f2efe9] font-semibold">
+                {mounted ? `${result.timings.totalMs.toFixed(2)}ms` : "—"}
+              </span>
             </span>
           </div>
         )}

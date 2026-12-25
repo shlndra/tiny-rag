@@ -109,7 +109,7 @@ export function VectorsView({ result }: VectorsViewProps) {
                       />
                     </div>
                     <span className="text-right text-[11px] text-[#d9dce5]">
-                      {count} nodes
+                      {count} {count === 1 ? "node" : "nodes"}
                     </span>
                   </div>
                 );

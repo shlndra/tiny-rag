@@ -36,8 +36,8 @@ export function stemWord(word: string): string {
   else if (w.endsWith("ement") && w.length > 6) w = w.slice(0, -5);
   else if (w.endsWith("ment") && w.length > 5) w = w.slice(0, -4);
   else if (w.endsWith("ness") && w.length > 5) w = w.slice(0, -4);
-  else if (w.endsWith("tion") && w.length > 5) w = w.slice(0, -3) + "t";
-  else if (w.endsWith("sion") && w.length > 5) w = w.slice(0, -3) + "s";
+  else if (w.endsWith("tion") && w.length > 5) w = w.slice(0, -3);
+  else if (w.endsWith("sion") && w.length > 5) w = w.slice(0, -3);
   else if (w.endsWith("able") && w.length > 5) w = w.slice(0, -4);
   else if (w.endsWith("ible") && w.length > 5) w = w.slice(0, -4);
   else if (w.endsWith("ing") && w.length > 5) {

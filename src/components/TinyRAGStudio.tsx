@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -45,7 +45,12 @@ export function TinyRAGStudio() {
   const [submittedQuery, setSubmittedQuery] = useState<string>(
     KNOWLEDGE_BASES[0].sampleQueries[0].text
   );
+  const [mounted, setMounted] = useState(false);
   const [evalResults, setEvalResults] = useState<StrategyEvalMetrics[] | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const activeKb = useMemo(
     () => KNOWLEDGE_BASES.find((kb) => kb.id === activeKbId) ?? KNOWLEDGE_BASES[0],
@@ -173,7 +178,9 @@ export function TinyRAGStudio() {
 
           <div className="font-mono text-[11px] text-[#7b8396]">
             {chunkConfig.strategy} · {chunkConfig.chunkSize}w/{chunkConfig.overlap}w · index{" "}
-            <span className="text-[#3fd1a0]">{pipeline.indexTimeMs.toFixed(1)}ms</span>
+            <span className="text-[#3fd1a0]">
+              {mounted ? `${pipeline.indexTimeMs.toFixed(1)}ms` : "—"}
+            </span>
           </div>
         </div>
 
@@ -183,6 +190,7 @@ export function TinyRAGStudio() {
             onQueryChange={setQueryInput}
             sampleQueries={activeKb.sampleQueries}
             result={queryResult}
+            mounted={mounted}
             config={retrievalConfig}
             onConfigChange={setRetrievalConfig}
             onRunQuery={handleRunQuery}
