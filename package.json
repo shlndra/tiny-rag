@@ -1,0 +1,28 @@
+{
+  "name": "tiny-rag",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A complete Retrieval-Augmented Generation (RAG) engine built from scratch in pure TypeScript — chunking, BM25, TF-IDF + SVD dense embeddings, HNSW vector search, RRF + MMR fusion, grounded citations, abstention guardrails, and IR evaluation benchmarks.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test:rag": "tsx --test src/rag/__tests__/rag.test.ts"
+  },
+  "dependencies": {
+    "lucide-react": "^0.544.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.8.0"
+  }
+}
