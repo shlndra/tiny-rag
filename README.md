@@ -1,43 +1,93 @@
 # tiny-rag
 
-A complete **Retrieval-Augmented Generation (RAG)** pipeline built from scratch in pure TypeScript (`Float32Array`) — zero LangChain, zero vector DB services, zero API keys, runs 100% inside the browser.
+Client-side Retrieval-Augmented Generation pipeline implemented in TypeScript without orchestration frameworks, external vector databases, or inference APIs. Every stage—chunking, BM25 indexing, SVD/LSA embeddings, HNSW search, hybrid fusion, MMR re-ranking, extractive citation grounding, and IR evaluation—executes transparently in the browser.
 
-## What's Built From Scratch
+**Live workbench:** https://tiny-rag.vercel.app
 
-- **Document Chunking (`src/rag/chunker.ts`)**
-  - Fixed-window sliding chunker with overlap tracking
-  - Sentence-boundary aware packing
-  - Recursive Markdown-aware splitter preserving heading section metadata
-- **Tokenizer & Stemmer (`src/rag/tokenizer.ts`)**
-  - Stopword filtering, Porter-inspired stemming, 4-gram subword extraction, and offset-preserving spans for inline query term highlighting
-- **Okapi BM25 Sparse Retrieval (`src/rag/bm25.ts`)**
-  - Inverted index with non-negative Lucene/Robertson IDF, tunable `k1` / `b`, and per-term score contribution breakdown
-- **Dense Embeddings (`src/rag/embeddings.ts`)**
-  - Hybrid word-stem + 4-gram subword TF-IDF → Randomized Truncated SVD / LSA (`Float32Array` subspace power iteration) → L2-normalized vectors
-  - Unseen-query folding + vocabulary coverage tracking for out-of-domain detection
-  - Live 2D PCA projection for vector space scatter plotting
-- **HNSW Vector Index (`src/rag/hnsw.ts`)**
-  - Multi-layer Hierarchical Navigable Small World approximate nearest-neighbor graph alongside an Exact Brute-Force Cosine baseline with live distance evaluation counts & Recall@K
-- **Hybrid Fusion & Re-Ranking (`src/rag/retriever.ts`)**
-  - Reciprocal Rank Fusion (`RRF`), min-max Weighted Linear fusion, and Maximal Marginal Relevance (`MMR`) diversity re-ranking
-- **Grounded Synthesis & Verification (`src/rag/generator.ts`)**
-  - Extractive synthesis with clickable inline citations (`[1]`, `[2]`, `[3]`)
-  - Groundedness score & out-of-domain **abstention guardrail**
-  - Copyable LLM prompt context window preview
-- **IR Evaluation Harness (`src/rag/evaluator.ts`)**
-  - Benchmarks `BM25 Only`, `Dense SVD`, `Hybrid RRF`, and `Hybrid + MMR` across `Hit@K`, `MRR`, `Recall@K`, `NDCG@K`, and average latency
+## Pipeline
 
-## Local Development
-
-```bash
-npm install
-npm run test:rag   # Verifies chunking, BM25, SVD embeddings, HNSW recall, RRF, abstention & IR eval
-npm run typecheck  # TypeScript strict check
-npm run dev        # Starts Next.js dev server at http://localhost:3000
+```text
+documents ─► chunker (fixed | sentence | recursive md)
+                │
+                ├──► BM25 inverted index (k₁, b, non-negative IDF) ──┐
+                │                                                    │
+                └──► TF-IDF (stems + 4-grams) ─► randomized SVD ──┐  │
+                                                                  ▼  ▼
+query ──► stem/4-gram fold ──► HNSW graph / exact cosine ──► RRF / linear fusion
+                                                                  │
+                                                                  ▼
+                                                     MMR diversity re-ranking
+                                                                  │
+                                                                  ▼
+                                          abstention check ─► cited synthesis [1..K]
 ```
 
-## Built-in Knowledge Bases
-- **AI & RAG Handbook** — chunking, BM25, SVD/LSA, HNSW, RRF, MMR, abstention & evaluation
-- **System Design Notes** — caching, consistent hashing, rate limiting, queues & tail latency
-- **Product Playbook** — discovery interviews, activation, retention cohorts, pricing & A/B testing
-- Plus **Add Custom Document** and **`.md` / `.txt` / `.json` upload** with live re-indexing.
+### Core Formulas
+
+- **Okapi BM25:** `IDF(t) = ln((N - df + 0.5) / (df + 0.5) + 1)`, term score `IDF(t) · (tf(k₁ + 1)) / (tf + k₁(1 - b + b · dl / avgdl))`.
+- **Reciprocal Rank Fusion:** `RRF(d) = Σ wᵢ / (k + rankᵢ(d))` with `k = 60` (rank-based, invariant to score scale mismatch between unbounded BM25 and cosine ∈ `[-1, 1]`).
+- **Maximal Marginal Relevance:** `MMR(d) = λ · rel(d) - (1 - λ) · max_{s ∈ S} sim(d, s)`.
+- **Dense Embeddings:** Word stems (`w = 1.0`) + character 4-grams (`w = 0.25`) → sublinear TF-IDF → 3-step randomized subspace iteration SVD (`V_k`) → L2 normalization. Unseen queries are folded via `q · V_k`.
+
+## Benchmark Results
+
+Measured on the bundled **AI & RAG Handbook** corpus (6 documents, 8 labeled evaluation queries, `fixed · 64w/12w`, `K = 4`):
+
+| Strategy | Hit@4 | MRR | Recall@4 | NDCG@4 | Avg latency |
+|---|---:|---:|---:|---:|---:|
+| BM25 Only | 1.000 | 0.917 | 1.000 | 0.938 | 1.03 ms |
+| Dense SVD | 1.000 | 0.917 | 1.000 | 0.938 | 0.79 ms |
+| Hybrid RRF | 1.000 | 0.917 | 1.000 | 0.938 | 0.76 ms |
+| Hybrid + MMR | 1.000 | 0.917 | 1.000 | 0.938 | 0.90 ms |
+
+All 12 in-domain sample queries across the 3 bundled corpora retrieve their target document at rank `#1`; all 3 out-of-domain test queries trigger abstention (`BM25 = 0.00`, `0` matched corpus stems).
+
+## Running & Reproducing
+
+```bash
+npm ci
+npm run typecheck   # tsc --noEmit
+npm run test:rag    # 9-test verification suite
+npm run dev         # http://localhost:3000
+```
+
+## Verification
+
+`npm run test:rag` ([`src/rag/__tests__/rag.test.ts`](src/rag/__tests__/rag.test.ts)) checks:
+
+1. Stemming consistency and stopword removal.
+2. Recursive Markdown heading preservation and fixed-window overlap span tracking.
+3. BM25 ranking accuracy and non-negative IDF/term score decomposition.
+4. L2 unit-norm SVD vectors and topical vs. out-of-domain separation.
+5. HNSW Recall@K against exact brute-force cosine search.
+6. RRF consensus ranking (dual-list agreement outranks single-list outliers).
+7. Extractive inline citation validity and out-of-domain abstention.
+8. IR evaluation metric computation (`Hit@K`, `MRR`, `Recall@K`, `NDCG@K`).
+
+## Design Tradeoffs & Limitations
+
+- **TF-IDF/LSA vs. neural bi-encoders:** Subspace SVD runs in milliseconds with zero network weights, but cannot capture true synonymy outside corpus co-occurrence or subword morphology (e.g., `"automobile"` ↔ `"car"` with no shared context).
+- **OOV cosine inflation:** Folding a query with zero in-vocabulary word stems and one coincidental 4-gram into unit-norm space can yield a high raw cosine score. Abstention therefore pairs `max_cos` with exact vocabulary coverage (`matchedWords`) and BM25 support.
+- **HNSW at small `N`:** With `N ≈ 19` chunks and `efSearch ≥ 24`, HNSW visits more nodes than an `O(N)` linear scan; the graph implementation demonstrates layer routing, pruning, and recall telemetry, paying off only when `N ≫ M · efSearch`.
+- **Extractive synthesis:** Answers are assembled from verified sentences in retrieved passages with inline citations rather than generated by an LLM, eliminating fabrication while exposing the exact assembled prompt payload for inspection or copy-paste into any model.
+
+## Repository Layout
+
+```text
+src/rag/
+  chunker.ts          # Fixed-window, sentence-aware, and recursive Markdown splitters
+  tokenizer.ts        # Normalization, stopwords, stemmer, 4-grams, offset spans
+  bm25.ts             # Okapi BM25 inverted index with term breakdown
+  embeddings.ts       # Sparse TF-IDF -> randomized truncated SVD -> 2D PCA
+  hnsw.ts             # Multi-layer HNSW graph and exact cosine baseline
+  retriever.ts        # RRF, weighted linear fusion, and MMR re-ranking
+  generator.ts        # Extractive synthesis, citation verifier, abstention guardrail
+  evaluator.ts        # Hit@K, MRR, Recall@K, and NDCG@K benchmark runner
+  pipeline.ts         # Unified RAGPipeline facade with per-stage timings
+  knowledge-bases.ts  # Built-in corpora and labeled eval suites
+  __tests__/          # Node test runner suite
+```
+
+## License
+
+MIT

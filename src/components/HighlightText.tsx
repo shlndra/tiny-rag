@@ -9,7 +9,6 @@ interface HighlightTextProps {
   className?: string;
 }
 
-/** Safe React token highlighter that highlights stemmed query matches without HTML injection. */
 export function HighlightText({ text, queryTerms, className = "" }: HighlightTextProps) {
   if (!queryTerms.length) {
     return <span className={className}>{text}</span>;
@@ -32,7 +31,7 @@ export function HighlightText({ text, queryTerms, className = "" }: HighlightTex
       parts.push(
         <mark
           key={key++}
-          className="rounded-[3px] bg-[#f09a4e]/25 px-0.5 text-[#ffd5a6] font-medium"
+          className="bg-[#f6ecd6] px-0.5 font-medium text-[#7c4a0d]"
         >
           {raw}
         </mark>

@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-ibm-plex-sans",
+  weight: ["400", "500", "600"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
+  variable: "--font-ibm-plex-mono",
   weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
-  title: "tiny-rag — Retrieval-Augmented Generation Built from Scratch",
+  title: "tiny-rag — Hybrid Retrieval & Grounding Workbench",
   description:
-    "Interactive RAG engine built from scratch in pure TypeScript: chunking strategies, Okapi BM25, TF-IDF + SVD dense embeddings, HNSW vector search, RRF + MMR fusion, grounded citations, abstention guardrails, and IR benchmarks.",
+    "Client-side RAG workbench in TypeScript: recursive chunking, Okapi BM25, TF-IDF + randomized SVD embeddings, HNSW graph indexing, RRF + MMR fusion, citation grounding, and IR evaluation.",
 };
 
 export default function RootLayout({
@@ -26,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen antialiased selection:bg-[#38bdf8]/30 selection:text-[#f2efe9]">
+    <html lang="en" className={`${ibmPlexSans.variable} ${ibmPlexMono.variable}`}>
+      <body className="min-h-screen antialiased selection:bg-[#0f766e]/15 selection:text-[#171717]">
         {children}
       </body>
     </html>

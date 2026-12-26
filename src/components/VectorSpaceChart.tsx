@@ -9,23 +9,24 @@ interface VectorSpaceChartProps {
   queryText: string;
 }
 
+/** Muted scientific categorical palette (ColorBrewer-inspired) */
 const DOC_PALETTE = [
-  "#38bdf8",
-  "#a78bfa",
-  "#3fd1a0",
-  "#f472b6",
-  "#facc15",
-  "#60a5fa",
-  "#fb923c",
-  "#2dd4bf",
+  "#1e4e8c",
+  "#0f766e",
+  "#9a5b13",
+  "#6d28d9",
+  "#9f1239",
+  "#3f6212",
+  "#334155",
+  "#0369a1",
 ];
 
 export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceChartProps) {
   const [hovered, setHovered] = useState<VectorPoint2D | null>(null);
 
   const width = 760;
-  const height = 370;
-  const pad = 40;
+  const height = 368;
+  const pad = { top: 24, right: 24, bottom: 40, left: 52 };
 
   const docColorMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -41,14 +42,14 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
         seen.set(p.docId, {
           id: p.docId,
           title: p.docTitle,
-          color: docColorMap.get(p.docId) ?? "#38bdf8",
+          color: docColorMap.get(p.docId) ?? "#1e4e8c",
         });
       }
     }
     return Array.from(seen.values());
   }, [points, docColorMap]);
 
-  const { toX, toY } = useMemo(() => {
+  const { toX, toY, zeroX, zeroY } = useMemo(() => {
     const xs = [...points.map((p) => p.x), queryPoint.x];
     const ys = [...points.map((p) => p.y), queryPoint.y];
     const minX = xs.length > 0 ? Math.min(...xs) : -1;
@@ -59,71 +60,76 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
     const spanY = Math.max(0.2, maxY - minY);
     const mX = spanX * 0.14;
     const mY = spanY * 0.14;
-    return {
-      toX: (x: number) => pad + ((x - (minX - mX)) / (spanX + 2 * mX)) * (width - 2 * pad),
-      toY: (y: number) => height - pad - ((y - (minY - mY)) / (spanY + 2 * mY)) * (height - 2 * pad),
-    };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+    const mapX = (x: number) => pad.left + ((x - (minX - mX)) / (spanX + 2 * mX)) * plotW;
+    const mapY = (y: number) => pad.top + plotH - ((y - (minY - mY)) / (spanY + 2 * mY)) * plotH;
+    return { toX: mapX, toY: mapY, zeroX: mapX(0), zeroY: mapY(0) };
   }, [points, queryPoint]);
 
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
   const qx = toX(queryPoint.x);
   const qy = toY(queryPoint.y);
   const retrievedPoints = points.filter((p) => p.isRetrieved);
 
   return (
     <div className="space-y-3">
-      <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-[#090b10]">
+      <div className="relative border border-[#e2e0da] bg-[#fdfcfb]">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-auto block"
+          className="block h-auto w-full"
           role="img"
           aria-label="2D PCA projection of chunk embeddings and active query vector"
         >
-          {/* Subtle grid */}
-          {[0.25, 0.5, 0.75].map((f) => (
-            <g key={f}>
-              <line
-                x1={pad + f * (width - 2 * pad)}
-                x2={pad + f * (width - 2 * pad)}
-                y1={pad}
-                y2={height - pad}
-                stroke="rgba(255,255,255,0.045)"
-                strokeDasharray="3 4"
-              />
-              <line
-                x1={pad}
-                x2={width - pad}
-                y1={pad + f * (height - 2 * pad)}
-                y2={pad + f * (height - 2 * pad)}
-                stroke="rgba(255,255,255,0.045)"
-                strokeDasharray="3 4"
-              />
-            </g>
-          ))}
+          <rect x={pad.left} y={pad.top} width={plotW} height={plotH} fill="#ffffff" stroke="#d8d5ce" strokeWidth="1" />
+
+          {/* Origin axes */}
+          {zeroX >= pad.left && zeroX <= pad.left + plotW && (
+            <line
+              x1={zeroX}
+              x2={zeroX}
+              y1={pad.top}
+              y2={pad.top + plotH}
+              stroke="#e5e3dc"
+              strokeDasharray="3 3"
+            />
+          )}
+          {zeroY >= pad.top && zeroY <= pad.top + plotH && (
+            <line
+              x1={pad.left}
+              x2={pad.left + plotW}
+              y1={zeroY}
+              y2={zeroY}
+              stroke="#e5e3dc"
+              strokeDasharray="3 3"
+            />
+          )}
 
           {/* Axis labels */}
           <text
-            x={width / 2}
-            y={height - 12}
+            x={pad.left + plotW / 2}
+            y={height - 10}
             textAnchor="middle"
-            fill="#666e82"
+            fill="#52524e"
             fontSize="10.5"
-            fontFamily="var(--font-mono)"
+            fontFamily="var(--font-sans)"
           >
-            PCA Component 1 (LSA semantic axis)
+            PC₁ (dominant LSA semantic axis)
           </text>
           <text
-            x={14}
-            y={height / 2}
+            x={16}
+            y={pad.top + plotH / 2}
             textAnchor="middle"
-            fill="#666e82"
+            fill="#52524e"
             fontSize="10.5"
-            fontFamily="var(--font-mono)"
-            transform={`rotate(-90 14 ${height / 2})`}
+            fontFamily="var(--font-sans)"
+            transform={`rotate(-90 16 ${pad.top + plotH / 2})`}
           >
-            PCA Component 2
+            PC₂
           </text>
 
-          {/* Nearest-neighbor connector lines from query vector to Top-K chunks */}
+          {/* Neighbor vectors */}
           {retrievedPoints.map((pt) => (
             <line
               key={`edge-${pt.chunkIndex}`}
@@ -131,38 +137,38 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
               y1={qy}
               x2={toX(pt.x)}
               y2={toY(pt.y)}
-              stroke="rgba(56,189,248,0.45)"
-              strokeWidth="1.4"
-              strokeDasharray="4 4"
+              stroke="#78776f"
+              strokeWidth="1"
+              strokeDasharray="3 3"
             />
           ))}
 
-          {/* Non-retrieved chunk points */}
+          {/* Background chunks */}
           {points
             .filter((p) => !p.isRetrieved)
             .map((pt) => {
-              const color = docColorMap.get(pt.docId) ?? "#38bdf8";
+              const color = docColorMap.get(pt.docId) ?? "#1e4e8c";
               const isHover = hovered?.chunkIndex === pt.chunkIndex;
               return (
                 <circle
                   key={`pt-${pt.chunkIndex}`}
                   cx={toX(pt.x)}
                   cy={toY(pt.y)}
-                  r={isHover ? 8 : 5.2}
+                  r={isHover ? 6.5 : 4.2}
                   fill={color}
-                  fillOpacity={isHover ? 0.95 : 0.42}
-                  stroke={isHover ? "#f2efe9" : "rgba(9,11,16,0.9)"}
-                  strokeWidth={isHover ? 1.8 : 1}
-                  className="cursor-pointer transition-all"
+                  fillOpacity={isHover ? 0.95 : 0.45}
+                  stroke="#ffffff"
+                  strokeWidth="1"
+                  className="cursor-pointer"
                   onMouseEnter={() => setHovered(pt)}
                   onMouseLeave={() => setHovered(null)}
                 />
               );
             })}
 
-          {/* Retrieved Top-K chunk points with citation badge */}
+          {/* Retrieved Top-K chunks */}
           {retrievedPoints.map((pt) => {
-            const color = docColorMap.get(pt.docId) ?? "#38bdf8";
+            const color = docColorMap.get(pt.docId) ?? "#1e4e8c";
             const cx = toX(pt.x);
             const cy = toY(pt.y);
             const isHover = hovered?.chunkIndex === pt.chunkIndex;
@@ -176,20 +182,18 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={isHover ? 16 : 13}
-                  fill={color}
-                  fillOpacity={0.2}
-                  stroke="#3fd1a0"
+                  r={isHover ? 12 : 10}
+                  fill="#ffffff"
+                  stroke={color}
                   strokeWidth="1.8"
                 />
-                <circle cx={cx} cy={cy} r={8.5} fill={color} stroke="#090b10" strokeWidth="1.4" />
                 <text
                   x={cx}
                   y={cy + 3.5}
                   textAnchor="middle"
-                  fill="#090b10"
+                  fill={color}
                   fontSize="9.5"
-                  fontWeight="700"
+                  fontWeight="600"
                   fontFamily="var(--font-mono)"
                 >
                   {pt.citationNumber}
@@ -198,53 +202,45 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
             );
           })}
 
-          {/* Active Query Vector Marker (Amber Diamond) */}
+          {/* Query crosshair */}
           <g transform={`translate(${qx}, ${qy})`}>
-            <circle r="15" fill="rgba(240,154,78,0.16)" stroke="rgba(240,154,78,0.6)" strokeWidth="1.2" />
-            <polygon
-              points="0,-9 9,0 0,9 -9,0"
-              fill="#f09a4e"
-              stroke="#090b10"
-              strokeWidth="1.8"
-            />
+            <line x1="-8" y1="-8" x2="8" y2="8" stroke="#9f1239" strokeWidth="2.2" />
+            <line x1="8" y1="-8" x2="-8" y2="8" stroke="#9f1239" strokeWidth="2.2" />
             <text
-              y="-18"
+              y="-13"
               textAnchor="middle"
-              fill="#ffd5a6"
-              fontSize="10"
+              fill="#9f1239"
+              fontSize="9.5"
               fontWeight="600"
               fontFamily="var(--font-mono)"
             >
-              QUERY
+              query
             </text>
           </g>
         </svg>
 
         {hovered && (
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[290px] rounded-xl border border-white/15 bg-[#0d1018]/95 p-3 shadow-2xl backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
-              <span className="truncate font-semibold text-[#f2efe9]">{hovered.docTitle}</span>
-              <span className="shrink-0 text-[#38bdf8]">cos {hovered.denseScore.toFixed(2)}</span>
+          <div className="pointer-events-none absolute top-3 right-3 max-w-[280px] border border-[#cfcbc2] bg-white p-2.5">
+            <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
+              <span className="truncate font-semibold text-[#171717]">{hovered.docTitle}</span>
+              <span className="shrink-0 text-[#1e4e8c] tabular-nums">
+                cos={hovered.denseScore.toFixed(3)}
+              </span>
             </div>
-            <div className="mt-0.5 text-[10.5px] text-[#3fd1a0]">{hovered.section}</div>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[#b4bbc9]">{hovered.snippet}</p>
+            <div className="mt-0.5 font-mono text-[10px] text-[#0f766e]">{hovered.section}</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[#52524e]">{hovered.snippet}</p>
           </div>
         )}
       </div>
 
-      {/* Document color legend */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#939bae]">
-        <span className="inline-flex items-center gap-1.5 text-[#ffd5a6] font-mono">
-          <span className="inline-block h-2.5 w-2.5 rotate-45 bg-[#f09a4e]" />
-          Query: &ldquo;{queryText.slice(0, 28)}
-          {queryText.length > 28 ? "…" : ""}&rdquo;
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#52524e]">
+        <span className="inline-flex items-center gap-1.5 font-mono text-[#9f1239]">
+          × &ldquo;{queryText.slice(0, 32)}
+          {queryText.length > 32 ? "…" : ""}&rdquo;
         </span>
         {docLegend.map((item) => (
           <span key={item.id} className="inline-flex items-center gap-1.5">
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-full"
-              style={{ backgroundColor: item.color }}
-            />
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
             {item.title}
           </span>
         ))}

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { FilePlus2, Scissors, Trash2, Upload } from "lucide-react";
 import type { Chunk, ChunkConfig, ChunkStrategy, SourceDocument } from "@/rag/types";
 
 interface DocumentsViewProps {
@@ -64,26 +63,24 @@ export function DocumentsView({
       : chunks.filter((c) => c.docId === selectedDocFilter);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-      {/* Left: Documents list + Add/Upload form */}
-      <div className="space-y-5">
-        <div className="rounded-2xl border border-white/[0.08] bg-[#10131b] p-5 space-y-4">
-          <div className="flex items-center justify-between">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+      <div className="space-y-4">
+        <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+          <div className="flex items-center justify-between border-b border-[#efede8] pb-2">
             <div>
-              <h2 className="text-xs font-medium uppercase tracking-wider text-[#939bae]">
-                Indexed Documents ({documents.length})
+              <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
+                Source Corpus ({documents.length})
               </h2>
-              <p className="mt-0.5 font-mono text-[11px] text-[#666e82]">
-                {chunks.length} total chunks · re-indexed in {indexTimeMs.toFixed(1)}ms
+              <p className="font-mono text-[10.5px] text-[#78776f] tabular-nums">
+                {chunks.length} chunks · indexed in {indexTimeMs.toFixed(1)}ms
               </p>
             </div>
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#151924] px-3 py-1.5 text-xs font-medium text-[#d9dce5] transition hover:border-[#38bdf8]/50 hover:text-[#f2efe9]"
+              className="border border-[#d8d5ce] bg-[#f9f8f6] px-2.5 py-1 font-mono text-[11px] text-[#171717] hover:border-[#b5b1a6]"
             >
-              <Upload className="h-3.5 w-3.5 text-[#38bdf8]" />
-              Upload .md/.txt
+              upload .md/.txt
             </button>
             <input
               ref={fileRef}
@@ -94,7 +91,7 @@ export function DocumentsView({
             />
           </div>
 
-          <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+          <div className="max-h-[260px] divide-y divide-[#efede8] overflow-y-auto border border-[#e2e0da]">
             {documents.map((doc) => {
               const docChunks = chunks.filter((c) => c.docId === doc.id).length;
               const active = selectedDocFilter === doc.id;
@@ -102,16 +99,16 @@ export function DocumentsView({
                 <div
                   key={doc.id}
                   onClick={() => setSelectedDocFilter(active ? "all" : doc.id)}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition ${
-                    active
-                      ? "border-[#38bdf8]/50 bg-[#38bdf8]/[0.08]"
-                      : "border-white/[0.06] bg-[#090b10] hover:border-white/[0.14]"
+                  className={`flex cursor-pointer items-center justify-between gap-3 px-3 py-2 transition ${
+                    active ? "bg-[#f0f9f7]" : "bg-white hover:bg-[#fafaf8]"
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-[#f2efe9]">{doc.title}</div>
-                    <div className="font-mono text-[10.5px] text-[#7b8396]">
-                      {doc.category} · {docChunks} chunks · {doc.content.split(/\s+/).length} words
+                    <div className="truncate text-[13px] font-medium text-[#171717]">
+                      {doc.title}
+                    </div>
+                    <div className="font-mono text-[10px] text-[#78776f] tabular-nums">
+                      {doc.id} · {docChunks} chunks · {doc.content.split(/\s+/).length}w
                     </div>
                   </div>
                   <button
@@ -121,43 +118,35 @@ export function DocumentsView({
                       if (documents.length > 1) onDeleteDocument(doc.id);
                     }}
                     disabled={documents.length <= 1}
-                    title="Remove document"
-                    className="rounded-md p-1.5 text-[#666e82] transition hover:bg-[#f26c7d]/15 hover:text-[#f26c7d] disabled:opacity-25"
+                    className="font-mono text-[10.5px] text-[#78776f] hover:text-[#9f1239] disabled:opacity-25"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    remove
                   </button>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        {/* Add Custom Document Form */}
-        <form
-          onSubmit={handleAdd}
-          className="rounded-2xl border border-white/[0.08] bg-[#10131b] p-5 space-y-3"
-        >
-          <div className="flex items-center gap-2">
-            <FilePlus2 className="h-4 w-4 text-[#3fd1a0]" />
-            <h2 className="text-xs font-medium uppercase tracking-wider text-[#939bae]">
-              Ingest Custom Document
-            </h2>
-          </div>
+        <form onSubmit={handleAdd} className="border border-[#e2e0da] bg-white p-4 space-y-2.5">
+          <h2 className="border-b border-[#efede8] pb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
+            Ingest Document
+          </h2>
 
-          <div className="grid grid-cols-[1fr_120px] gap-2.5">
+          <div className="grid grid-cols-[1fr_116px] gap-2">
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Document title"
-              className="rounded-xl border border-white/[0.09] bg-[#090b10] px-3 py-2 text-xs text-[#f2efe9] placeholder:text-[#5b6275] focus:border-[#3fd1a0]/55 focus:outline-none"
+              placeholder="Title"
+              className="border border-[#d8d5ce] bg-[#fdfcfb] px-2.5 py-1.5 text-[12.5px] text-[#171717] focus:border-[#171717] focus:outline-none"
             />
             <input
               type="text"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              placeholder="Category"
-              className="rounded-xl border border-white/[0.09] bg-[#090b10] px-3 py-2 text-xs text-[#f2efe9] placeholder:text-[#5b6275] focus:border-[#3fd1a0]/55 focus:outline-none"
+              placeholder="Tag"
+              className="border border-[#d8d5ce] bg-[#fdfcfb] px-2.5 py-1.5 font-mono text-[11.5px] text-[#171717] focus:border-[#171717] focus:outline-none"
             />
           </div>
 
@@ -165,43 +154,39 @@ export function DocumentsView({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={5}
-            placeholder="# Section Heading&#10;Paste Markdown or plain text notes here to chunk, embed, and query immediately…"
-            className="w-full rounded-xl border border-white/[0.09] bg-[#090b10] px-3.5 py-2.5 font-mono text-xs leading-relaxed text-[#d9dce5] placeholder:text-[#5b6275] focus:border-[#3fd1a0]/55 focus:outline-none"
+            placeholder="# Section Heading&#10;Paste Markdown or plain text to chunk and index..."
+            className="w-full border border-[#d8d5ce] bg-[#fdfcfb] px-3 py-2 font-mono text-[11.5px] leading-relaxed text-[#171717] focus:border-[#171717] focus:outline-none"
           />
 
           <button
             type="submit"
             disabled={!title.trim() || content.trim().length < 20}
-            className="w-full rounded-xl bg-[#3fd1a0] px-4 py-2.5 text-sm font-semibold text-[#090b10] transition hover:bg-[#5ce0b4] disabled:opacity-40"
+            className="w-full border border-[#171717] bg-[#171717] px-3 py-2 text-[12.5px] font-medium text-white transition hover:bg-[#333333] disabled:opacity-40"
           >
-            Add &amp; Re-Index Corpus
+            Add &amp; Re-Index
           </button>
         </form>
       </div>
 
-      {/* Right: Chunking Controls + Visual Chunk Inspector */}
-      <div className="rounded-2xl border border-white/[0.08] bg-[#10131b] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Scissors className="h-4 w-4 text-[#f09a4e]" />
-            <h2 className="text-xs font-medium uppercase tracking-wider text-[#939bae]">
-              Chunking Inspector ({visibleChunks.length})
-            </h2>
-          </div>
+      <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efede8] pb-2">
+          <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
+            Chunk Output ({visibleChunks.length})
+          </h2>
           {selectedDocFilter !== "all" && (
             <button
               type="button"
               onClick={() => setSelectedDocFilter("all")}
-              className="text-[11px] text-[#38bdf8] hover:underline"
+              className="font-mono text-[10.5px] text-[#1e4e8c] underline underline-offset-4"
             >
-              Show all docs
+              clear filter
             </button>
           )}
         </div>
 
-        <div className="grid gap-4 rounded-xl border border-white/[0.06] bg-[#090b10] p-4 sm:grid-cols-3">
-          <div className="space-y-1.5">
-            <span className="text-[11px] text-[#7b8396]">Strategy</span>
+        <div className="grid gap-3 border border-[#efede8] bg-[#f9f8f6] p-3 sm:grid-cols-3 font-mono text-[11px]">
+          <label className="space-y-1">
+            <span className="block text-[10px] uppercase text-[#78776f]">strategy</span>
             <select
               value={chunkConfig.strategy}
               onChange={(e) =>
@@ -210,18 +195,18 @@ export function DocumentsView({
                   strategy: e.target.value as ChunkStrategy,
                 })
               }
-              className="w-full rounded-lg border border-white/[0.1] bg-[#151924] px-2.5 py-1.5 font-mono text-xs text-[#f2efe9] focus:outline-none"
+              className="w-full border border-[#d8d5ce] bg-white px-2 py-1 text-[11.5px] text-[#171717] focus:outline-none"
             >
-              <option value="recursive">Recursive (MD)</option>
-              <option value="sentence">Sentence-aware</option>
-              <option value="fixed">Fixed window</option>
+              <option value="recursive">recursive (md)</option>
+              <option value="sentence">sentence</option>
+              <option value="fixed">fixed window</option>
             </select>
-          </div>
+          </label>
 
           <div className="space-y-1.5">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-[#7b8396]">Chunk Size</span>
-              <span className="font-mono text-[#f2efe9]">{chunkConfig.chunkSize}w</span>
+            <div className="flex justify-between tabular-nums">
+              <span className="text-[10px] uppercase text-[#78776f]">size</span>
+              <span className="text-[#171717]">{chunkConfig.chunkSize}w</span>
             </div>
             <input
               type="range"
@@ -230,19 +215,16 @@ export function DocumentsView({
               step={8}
               value={chunkConfig.chunkSize}
               onChange={(e) =>
-                onChunkConfigChange({
-                  ...chunkConfig,
-                  chunkSize: Number(e.target.value),
-                })
+                onChunkConfigChange({ ...chunkConfig, chunkSize: Number(e.target.value) })
               }
               className="w-full"
             />
           </div>
 
           <div className="space-y-1.5">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-[#7b8396]">Overlap</span>
-              <span className="font-mono text-[#f2efe9]">{chunkConfig.overlap}w</span>
+            <div className="flex justify-between tabular-nums">
+              <span className="text-[10px] uppercase text-[#78776f]">overlap</span>
+              <span className="text-[#171717]">{chunkConfig.overlap}w</span>
             </div>
             <input
               type="range"
@@ -251,48 +233,33 @@ export function DocumentsView({
               step={4}
               value={Math.min(chunkConfig.overlap, Math.floor(chunkConfig.chunkSize / 2))}
               onChange={(e) =>
-                onChunkConfigChange({
-                  ...chunkConfig,
-                  overlap: Number(e.target.value),
-                })
+                onChunkConfigChange({ ...chunkConfig, overlap: Number(e.target.value) })
               }
               className="w-full"
             />
           </div>
         </div>
 
-        <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+        <div className="max-h-[540px] divide-y divide-[#efede8] overflow-y-auto border border-[#e2e0da]">
           {visibleChunks.map((chunk) => {
             const overlapPrefix =
-              chunk.overlapPrefixChars > 0
-                ? chunk.text.slice(0, chunk.overlapPrefixChars)
-                : "";
+              chunk.overlapPrefixChars > 0 ? chunk.text.slice(0, chunk.overlapPrefixChars) : "";
             const body =
-              chunk.overlapPrefixChars > 0
-                ? chunk.text.slice(chunk.overlapPrefixChars)
-                : chunk.text;
+              chunk.overlapPrefixChars > 0 ? chunk.text.slice(chunk.overlapPrefixChars) : chunk.text;
             return (
-              <div
-                key={chunk.id}
-                className="rounded-xl border border-white/[0.06] bg-[#090b10] p-3.5 space-y-1.5"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px]">
-                  <span className="text-[#38bdf8] font-medium">
-                    {chunk.docTitle} · {chunk.section}
+              <div key={chunk.id} className="bg-[#fdfcfb] p-3 space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tabular-nums">
+                  <span className="font-medium text-[#0f766e]">
+                    {chunk.docTitle} / {chunk.section}
                   </span>
-                  <span className="text-[#666e82]">
+                  <span className="text-[#78776f]">
                     #{chunk.chunkIndex} · {chunk.tokenCount}w
                     {chunk.overlapPrefixChars > 0 ? " · overlap" : ""}
                   </span>
                 </div>
-                <p className="font-mono text-[11.5px] leading-relaxed text-[#c7cdd9] whitespace-pre-wrap break-words">
+                <p className="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed text-[#3a3a37]">
                   {overlapPrefix && (
-                    <span
-                      title="Overlapping context carried from previous chunk"
-                      className="rounded-[2px] bg-[#a78bfa]/20 text-[#ddd6fe]"
-                    >
-                      {overlapPrefix}
-                    </span>
+                    <span className="bg-[#ece8fb] text-[#3d2e80]">{overlapPrefix}</span>
                   )}
                   {body}
                 </p>
@@ -300,7 +267,7 @@ export function DocumentsView({
             );
           })}
         </div>
-      </div>
+      </section>
     </div>
   );
 }
