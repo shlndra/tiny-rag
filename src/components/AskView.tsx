@@ -63,10 +63,10 @@ export function AskView({
   );
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(290px,1fr)]">
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
       {/* Left: Query, Profiler, Grounded Synthesis, Retrieved Passages */}
-      <div className="space-y-4">
-        <section className="border border-[#e2e0da] bg-white p-4">
+      <div className="min-w-0 space-y-4">
+        <section className="border border-[#e2e0da] bg-white p-3.5 sm:p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -80,7 +80,7 @@ export function AskView({
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Enter query against indexed corpus..."
-              className="flex-1 border border-[#d8d5ce] bg-[#fdfcfb] px-3 py-2 text-[13px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
+              className="min-w-0 flex-1 border border-[#d8d5ce] bg-[#fdfcfb] px-3 py-2 text-[13px] text-[#171717] placeholder:text-[#9c9990] focus:border-[#171717] focus:outline-none"
             />
             <button
               type="submit"
@@ -118,7 +118,7 @@ export function AskView({
         {result && (
           <section className="border border-[#e2e0da] bg-white px-4 py-2.5">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] tabular-nums">
-              <div className="flex flex-wrap items-center gap-3 text-[#52524e]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#52524e]">
                 {stages.map((s) => (
                   <span key={s.label} className="inline-flex items-center gap-1.5">
                     <span
@@ -295,14 +295,14 @@ export function AskView({
                     }`}
                   >
                     <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-2">
-                      <div className="min-w-0">
+                      <div className="min-w-0 break-words">
                         <span className="mr-2 font-mono text-[11.5px] font-semibold text-[#0f766e]">
                           [{hit.citationNumber}]
                         </span>
                         <span className="text-[13.5px] font-semibold text-[#171717]">
                           {hit.chunk.docTitle}
                         </span>
-                        <span className="ml-2 font-mono text-[10.5px] text-[#78776f]">
+                        <span className="ml-0 sm:ml-2 block sm:inline font-mono text-[10.5px] text-[#78776f]">
                           {hit.chunk.section} · {hit.chunk.tokenCount}w [{hit.chunk.startChar}:{hit.chunk.endChar}]
                         </span>
                       </div>
@@ -353,8 +353,8 @@ export function AskView({
       </div>
 
       {/* Right: Retrieval Configuration */}
-      <aside>
-        <section className="sticky top-6 border border-[#e2e0da] bg-white p-4 space-y-4">
+      <aside className="min-w-0">
+        <section className="lg:sticky lg:top-6 border border-[#e2e0da] bg-white p-4 space-y-4">
           <h2 className="border-b border-[#efede8] pb-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
             Retriever Parameters
           </h2>

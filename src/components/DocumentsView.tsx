@@ -64,8 +64,8 @@ export function DocumentsView({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-      <div className="space-y-4">
-        <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+      <div className="min-w-0 space-y-4">
+        <section className="min-w-0 border border-[#e2e0da] bg-white p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-[#efede8] pb-2">
             <div>
               <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
@@ -133,7 +133,7 @@ export function DocumentsView({
             Ingest Document
           </h2>
 
-          <div className="grid grid-cols-[1fr_116px] gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_120px]">
             <input
               type="text"
               value={title}
@@ -168,7 +168,7 @@ export function DocumentsView({
         </form>
       </div>
 
-      <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+      <section className="min-w-0 border border-[#e2e0da] bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#efede8] pb-2">
           <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
             Chunk Output ({visibleChunks.length})

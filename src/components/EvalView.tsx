@@ -47,7 +47,7 @@ export function EvalView({ evalSuite, results, topK, onRunEval }: EvalViewProps)
         <>
           {/* Summary Table */}
           <section className="overflow-x-auto border border-[#e2e0da] bg-white">
-            <table className="w-full text-left font-mono text-[12px] tabular-nums">
+            <table className="w-full min-w-[540px] text-left font-mono text-[12px] tabular-nums">
               <thead className="border-b border-[#e2e0da] bg-[#f9f8f6] text-[10px] uppercase text-[#52524e]">
                 <tr>
                   <th className="px-4 py-2.5 font-normal">strategy</th>
@@ -131,7 +131,7 @@ export function EvalView({ evalSuite, results, topK, onRunEval }: EvalViewProps)
               Per-Query First-Hit Rank
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-[12px]">
+              <table className="w-full min-w-[600px] text-left text-[12px]">
                 <thead className="border-b border-[#e2e0da] bg-[#f9f8f6] font-mono text-[10px] uppercase text-[#78776f]">
                   <tr>
                     <th className="px-4 py-2 font-normal">query</th>

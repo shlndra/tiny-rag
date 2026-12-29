@@ -220,7 +220,7 @@ export function VectorSpaceChart({ points, queryPoint, queryText }: VectorSpaceC
         </svg>
 
         {hovered && (
-          <div className="pointer-events-none absolute top-3 right-3 max-w-[280px] border border-[#cfcbc2] bg-white p-2.5">
+          <div className="pointer-events-none absolute inset-x-2 bottom-2 sm:inset-auto sm:top-3 sm:right-3 sm:max-w-[280px] border border-[#cfcbc2] bg-white p-2.5">
             <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
               <span className="truncate font-semibold text-[#171717]">{hovered.docTitle}</span>
               <span className="shrink-0 text-[#1e4e8c] tabular-nums">

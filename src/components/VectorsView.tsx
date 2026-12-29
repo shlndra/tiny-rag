@@ -43,7 +43,7 @@ export function VectorsView({ result }: VectorsViewProps) {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+        <section className="min-w-0 border border-[#e2e0da] bg-white p-4 space-y-3">
           <div className="flex items-center justify-between border-b border-[#efede8] pb-2">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
               HNSW Graph vs Exact Brute-Force
@@ -54,23 +54,23 @@ export function VectorsView({ result }: VectorsViewProps) {
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-[#efede8] border border-[#e2e0da] bg-[#fdfcfb]">
-            <div className="p-2.5">
-              <div className="font-mono text-[10px] uppercase text-[#78776f]">
+            <div className="p-2 sm:p-2.5">
+              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase text-[#78776f]">
                 recall@{result.config.topK}
               </div>
-              <div className="mt-0.5 font-mono text-[16px] font-semibold text-[#0f766e] tabular-nums">
+              <div className="mt-0.5 font-mono text-[14px] sm:text-[16px] font-semibold text-[#0f766e] tabular-nums">
                 {(indexComparison.hnswRecallAtK * 100).toFixed(0)}%
               </div>
             </div>
-            <div className="p-2.5">
-              <div className="font-mono text-[10px] uppercase text-[#78776f]">hnsw evals</div>
-              <div className="mt-0.5 font-mono text-[16px] font-semibold text-[#1e4e8c] tabular-nums">
+            <div className="p-2 sm:p-2.5">
+              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase text-[#78776f]">hnsw evals</div>
+              <div className="mt-0.5 font-mono text-[14px] sm:text-[16px] font-semibold text-[#1e4e8c] tabular-nums">
                 {indexComparison.hnswDistEvals}
               </div>
             </div>
-            <div className="p-2.5">
-              <div className="font-mono text-[10px] uppercase text-[#78776f]">exact evals</div>
-              <div className="mt-0.5 font-mono text-[16px] font-semibold text-[#171717] tabular-nums">
+            <div className="p-2 sm:p-2.5">
+              <div className="font-mono text-[9.5px] sm:text-[10px] uppercase text-[#78776f]">exact evals</div>
+              <div className="mt-0.5 font-mono text-[14px] sm:text-[16px] font-semibold text-[#171717] tabular-nums">
                 {indexComparison.exactDistEvals}
               </div>
             </div>
@@ -112,7 +112,7 @@ export function VectorsView({ result }: VectorsViewProps) {
           )}
         </section>
 
-        <section className="border border-[#e2e0da] bg-white p-4 space-y-3">
+        <section className="min-w-0 border border-[#e2e0da] bg-white p-4 space-y-3">
           <div className="flex items-center justify-between gap-2 border-b border-[#efede8] pb-2">
             <h2 className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#52524e]">
               BM25 Term Decomposition
@@ -130,7 +130,7 @@ export function VectorsView({ result }: VectorsViewProps) {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left font-mono text-[11.5px] tabular-nums">
+              <table className="w-full min-w-[360px] text-left font-mono text-[11.5px] tabular-nums">
                 <thead className="border-b border-[#e2e0da] text-[10px] uppercase text-[#78776f]">
                   <tr>
                     <th className="py-1.5 font-normal">term (stem)</th>

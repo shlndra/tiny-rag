@@ -83,24 +83,24 @@ export function TinyRAGStudio() {
   return (
     <div className="min-h-screen flex flex-col bg-[#f9f8f6] text-[#171717]">
       <header className="border-b border-[#e2e0da] bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2.5 px-3.5 py-3 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <h1 className="font-mono text-[14.5px] font-semibold tracking-tight text-[#171717]">
               <span className="font-normal text-[#78776f]">shlndra/</span>tiny-rag
             </h1>
-            <span className="font-mono text-[11px] text-[#78776f]">
+            <span className="font-mono text-[10.5px] sm:text-[11px] text-[#78776f]">
               BM25 + TF-IDF/SVD + HNSW + RRF/MMR · TypeScript
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-            <div className="flex border border-[#d8d5ce]">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 font-mono text-[11px]">
+            <div className="flex flex-wrap border border-[#d8d5ce]">
               {KNOWLEDGE_BASES.map((kb) => (
                 <button
                   key={kb.id}
                   type="button"
                   onClick={() => handleSwitchKB(kb.id)}
-                  className={`px-2.5 py-1 transition ${
+                  className={`px-2.5 py-1.5 sm:py-1 transition ${
                     activeKbId === kb.id
                       ? "bg-[#171717] text-white"
                       : "text-[#52524e] hover:bg-[#f3f2ee] hover:text-[#171717]"
@@ -125,8 +125,8 @@ export function TinyRAGStudio() {
           </div>
         </div>
 
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-[#efede8] px-4 sm:px-6">
-          <nav className="flex flex-wrap gap-5" aria-label="Workspace sections">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#efede8] px-3.5 sm:px-6">
+          <nav className="flex max-w-full gap-4 overflow-x-auto whitespace-nowrap sm:gap-5" aria-label="Workspace sections">
             {[
               { id: "ask" as const, label: "Query" },
               { id: "vectors" as const, label: "Vector Index" },
@@ -151,7 +151,7 @@ export function TinyRAGStudio() {
             })}
           </nav>
 
-          <div className="py-2 font-mono text-[11px] text-[#52524e] tabular-nums">
+          <div className="py-1.5 sm:py-2 font-mono text-[10.5px] sm:text-[11px] leading-relaxed text-[#52524e] tabular-nums">
             {documents.length} docs · {pipeline.chunks.length} chunks · {pipeline.embedder.dims}D SVD ·{" "}
             {chunkConfig.strategy} ({chunkConfig.chunkSize}w/{chunkConfig.overlap}w) · index{" "}
             <span className="text-[#0f766e]">
@@ -161,7 +161,7 @@ export function TinyRAGStudio() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 py-5 sm:px-6">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-3.5 py-4 sm:px-6 sm:py-5">
         {activeTab === "ask" && (
           <AskView
             query={queryInput}
