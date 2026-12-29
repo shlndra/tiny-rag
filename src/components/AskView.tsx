@@ -343,7 +343,7 @@ export function AskView({
                     <span className="truncate">
                       {s.chunk.docTitle} / {s.chunk.section}
                     </span>
-                    <span className="shrink-0 text-[#78776f]">{s.reason}</span>
+                    <span className="min-w-0 break-words text-[#78776f]">{s.reason}</span>
                   </div>
                 ))}
               </div>
